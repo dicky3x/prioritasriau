@@ -1,0 +1,189 @@
+{
+  "province": "Riau",
+  "year": 2026,
+  "lastUpdated": "2026-12-04T14:08:00+07:00",
+  "programs": [
+    {
+      "id": "flpp",
+      "name": "Program FLPP",
+      "category": "Perumahan",
+      "status": "pending_local_scrape",
+      "sourceName": "BP Tapera",
+      "sourceUrl": "https://www.tapera.go.id/realisasi/",
+      "filterNote": "Tahun: 2026, Provinsi: RIAU",
+      "lastScrapedAt": null,
+      "metrics": [
+        {
+          "label": "Unit FLPP (2026)",
+          "value": "-",
+          "note": "KPI Card: Unit"
+        },
+        {
+          "label": "Realisasi FLPP (2026)",
+          "value": "-",
+          "note": "KPI Card: Unit"
+        },
+        {
+          "label": "Lokasi Realisasi (Perumahan)",
+          "value": "-",
+          "note": "KPI Card: Perumahan"
+        },
+        {
+          "label": "Nominal FLPP (Rp)",
+          "value": "-",
+          "note": "KPI Card: Nominal FLPP"
+        }
+      ]
+    },
+    {
+      "id": "kdmp",
+      "name": "Koperasi Desa/Kelurahan Merah Putih (KDMP)",
+      "category": "Koperasi & Ekonomi",
+      "status": "pending_local_scrape",
+      "sourceName": "Simkopdes Kemenkop",
+      "sourceUrl": "https://simkopdes.go.id/pers/dashboard/district/4",
+      "filterNote": "District 4 (Riau)",
+      "lastScrapedAt": null,
+      "metrics": [
+        {
+          "label": "Total Koperasi",
+          "value": "-",
+          "note": "KPI Card: Total Koperasi"
+        },
+        {
+          "label": "Koperasi Telah Memiliki Akun",
+          "value": "-",
+          "note": "KPI Card"
+        },
+        {
+          "label": "Koperasi Memiliki NPWP",
+          "value": "-",
+          "note": "KPI Card"
+        },
+        {
+          "label": "Koperasi Memiliki NIB",
+          "value": "-",
+          "note": "KPI Card"
+        },
+        {
+          "label": "Volume Transaksi (2026)",
+          "value": "-",
+          "note": "KPI Card"
+        },
+        {
+          "label": "Nilai Transaksi (2026)",
+          "value": "-",
+          "note": "KPI Card"
+        },
+        {
+          "label": "Koperasi Telah Melaksanakan RAT",
+          "value": "-",
+          "note": "KPI Card"
+        }
+      ]
+    },
+    {
+      "id": "sekolah-rakyat",
+      "name": "Sekolah Rakyat",
+      "category": "Pendidikan & Sosial",
+      "status": "pending_local_scrape",
+      "sourceName": "Kemensos RI",
+      "sourceUrl": "https://sekolahrakyat.kemensos.go.id/dashboard",
+      "filterNote": "Provinsi: Riau",
+      "lastScrapedAt": null,
+      "metrics": [
+        {
+          "label": "Jumlah Sekolah Rakyat",
+          "value": "-",
+          "note": "KPI Card Utama"
+        },
+        {
+          "label": "PAUD",
+          "value": "-",
+          "note": "Rincian jenjang"
+        },
+        {
+          "label": "SD",
+          "value": "-",
+          "note": "Rincian jenjang"
+        },
+        {
+          "label": "SMP",
+          "value": "-",
+          "note": "Rincian jenjang"
+        },
+        {
+          "label": "SMA",
+          "value": "-",
+          "note": "Rincian jenjang"
+        }
+      ]
+    },
+    {
+      "id": "revitalisasi-sekolah",
+      "name": "Revitalisasi Sekolah",
+      "category": "Pendidikan",
+      "status": "verified",
+      "sourceName": "Kemendikdasmen (Verval & Looker Studio)",
+      "sourceUrl": "https://revit.kemendikdasmen.go.id/verval/dashboard/",
+      "secondarySourceUrl": "https://datastudio.google.com/u/0/reporting/cbc9a0a4-1184-4561-a125-2b6a9c7f294a/page/p_hdumzzz3ud",
+      "filterNote": "Provinsi: Riau",
+      "lastScrapedAt": "2026-12-03T18:30:00+07:00",
+      "metrics": [
+        {
+          "label": "Target Program (Total Sekolah)",
+          "value": "1.496",
+          "note": "Revitalisasi: 1.489 | Unit Sekolah Baru: 7"
+        },
+        {
+          "label": "Realisasi (Sekolah Penerima)",
+          "value": "389",
+          "note": "PAUD: 46 | SD: 171 | SMP: 127 | SMA: 45"
+        },
+        {
+          "label": "Realisasi PAUD",
+          "value": "46",
+          "note": "Looker Studio"
+        },
+        {
+          "label": "Realisasi SD",
+          "value": "171",
+          "note": "Looker Studio"
+        },
+        {
+          "label": "Realisasi SMP",
+          "value": "127",
+          "note": "Looker Studio"
+        },
+        {
+          "label": "Realisasi SMA",
+          "value": "45",
+          "note": "Looker Studio"
+        }
+      ]
+    },
+    {
+      "id": "ketahanan-pangan",
+      "name": "Ketahanan Pangan (Padi)",
+      "category": "Pangan & Pertanian",
+      "status": "verified",
+      "sourceName": "BPS RI",
+      "sourceUrl": "https://www.bps.go.id/id/statistics-table/2/MjUwNiMy/produksi-padi-menurut-provinsi--bulanan---ton-.html",
+      "secondarySourceUrl": "https://www.bps.go.id/id/statistics-table/2/MjUwNCMy/luas-panen-padi-menurut-provinsi--bulanan---hektar-.html",
+      "filterNote": "Baris: Riau, Kolom: Tahunan (Update BPS: 1 Des 2026)",
+      "lastScrapedAt": "2026-12-04T14:08:00+07:00",
+      "metrics": [
+        {
+          "label": "Produksi Padi Tahunan (2026)",
+          "value": "230.808,00 ton",
+          "note": "2025: 232.071,27 ton"
+        },
+        {
+          "label": "Luas Panen Padi Tahunan (2026)",
+          "value": "57.312,00 ha",
+          "note": "2025: 59.502,09 ha"
+        }
+      ]
+    }
+  ]
+}
