@@ -108,7 +108,7 @@ async function trySelectOption(frameOrPage, triggerHints, optionText) {
 }
 
 /**
- * Helper khusus untuk filter BI Tapera (popover dengan "Search the list", checkbox, dan tombol "Add filter")
+ * Helper khusus untuk filter Metabase Tapera (popover dengan "Search the list", checkbox, dan tombol "Add filter")
  */
 async function selectTaperaPopoverFilter(target, triggerHints, valueText) {
   for (const hint of triggerHints) {
@@ -120,30 +120,27 @@ async function selectTaperaPopoverFilter(target, triggerHints, valueText) {
     if ((await trigger.count().catch(() => 0)) === 0) continue;
 
     await trigger.click({ timeout: 3000 }).catch(() => {});
-    await target.waitForTimeout(700);
+    await target.waitForTimeout(800);
 
-    // Jika ada kotak pencarian "Search the list", ketik nilai yang dicari
     const searchInput = target.locator('input[placeholder*="Search" i]').first();
     if ((await searchInput.count().catch(() => 0)) > 0) {
       await searchInput.fill(valueText).catch(() => {});
-      await target.waitForTimeout(600);
+      await target.waitForTimeout(700);
     }
 
-    // Klik checkbox / label yang sesuai persis
     const item = target
       .locator('label, [role="checkbox"], li, span')
       .filter({ hasText: new RegExp(`^\\s*${valueText}\\s*$`, "i") })
       .first();
     if ((await item.count().catch(() => 0)) > 0) {
       await item.click({ timeout: 3000 }).catch(() => {});
-      await target.waitForTimeout(400);
+      await target.waitForTimeout(500);
     }
 
-    // Klik tombol "Add filter" untuk menerapkan filter
     const addBtn = target.locator('button:has-text("Add filter")').first();
     if ((await addBtn.count().catch(() => 0)) > 0) {
       await addBtn.click({ timeout: 3000 }).catch(() => {});
-      await target.waitForTimeout(2500);
+      await target.waitForTimeout(3000);
       return true;
     }
   }
@@ -158,32 +155,42 @@ async function scrapeFLPP(context, existing) {
       waitUntil: "domcontentloaded",
       timeout: TIMEOUT_MS,
     });
-    await page.waitForTimeout(5000);
 
-    const targets = [page, ...page.frames()];
-    let unit = null;
-    let perumahan = null;
-    let nominal = null;
-
-    for (const target of targets) {
-      // Pastikan frame/halaman punya konten filter atau KPI
-      const hasDashboard = await target
-        .evaluate(() => /Median Harga Rumah|Nominal FLPP|Tahun/i.test(document.body?.innerText || ""))
-        .catch(() => false);
-      if (!hasDashboard) continue;
-
-      await selectTaperaPopoverFilter(target, ["Tahun", "2025", "2026", "Pilih Tahun"], "2026");
-      await selectTaperaPopoverFilter(target, ["Provinsi", "Semua Provinsi", "Pilih Provinsi"], "RIAU");
-
-      // Scroll ke atas agar KPI card di baris pertama terlihat
-      await target.evaluate(() => window.scrollTo(0, 0)).catch(() => {});
-      await page.waitForTimeout(2500);
-
-      unit = unit || (await extractCardValue(target, /^Unit$/i));
-      perumahan = perumahan || (await extractCardValue(target, /^Perumahan$/i));
-      nominal = nominal || (await extractCardValue(target, /Nominal FLPP/i));
-      if (unit || perumahan || nominal) break;
+    // Tunggu sampai Metabase iframe selesai "Loading..." (maks 35 detik)
+    let metabaseTarget = null;
+    const deadline = Date.now() + 35000;
+    while (Date.now() < deadline) {
+      const candidates = [page, ...page.frames()];
+      for (const target of candidates) {
+        const ready = await target
+          .evaluate(() => {
+            const txt = document.body?.innerText || "";
+            return /Nominal FLPP|Median Harga Rumah|Kelompok Penghasilan/i.test(txt);
+          })
+          .catch(() => false);
+        if (ready) {
+          metabaseTarget = target;
+          break;
+        }
+      }
+      if (metabaseTarget) break;
+      await page.waitForTimeout(1500);
     }
+
+    if (!metabaseTarget) {
+      await saveDebug(page, "flpp");
+      throw new Error("Dashboard Metabase FLPP belum selesai loading dalam 35 detik (lihat scripts/debug/flpp.png).");
+    }
+
+    await selectTaperaPopoverFilter(metabaseTarget, ["Tahun", "2025", "2026", "Pilih Tahun"], "2026");
+    await selectTaperaPopoverFilter(metabaseTarget, ["Provinsi", "Semua Provinsi", "Pilih Provinsi"], "RIAU");
+
+    await metabaseTarget.evaluate(() => window.scrollTo(0, 0)).catch(() => {});
+    await page.waitForTimeout(3500);
+
+    const unit = await extractCardValue(metabaseTarget, /^Unit$/i);
+    const perumahan = await extractCardValue(metabaseTarget, /^Perumahan$/i);
+    const nominal = await extractCardValue(metabaseTarget, /Nominal FLPP/i);
 
     if (!unit && !perumahan && !nominal) {
       await saveDebug(page, "flpp");
