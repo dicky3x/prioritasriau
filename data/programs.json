@@ -1,7 +1,7 @@
 {
   "province": "Riau",
   "year": 2026,
-  "lastUpdated": "2026-12-04T14:08:00+07:00",
+  "lastUpdated": "2026-12-11T04:39:53.804Z",
   "programs": [
     {
       "id": "flpp",
@@ -39,45 +39,45 @@
       "id": "kdmp",
       "name": "Koperasi Desa/Kelurahan Merah Putih (KDMP)",
       "category": "Koperasi & Ekonomi",
-      "status": "pending_local_scrape",
+      "status": "verified",
       "sourceName": "Simkopdes Kemenkop",
       "sourceUrl": "https://simkopdes.go.id/pers/dashboard/district/4",
       "filterNote": "District 4 (Riau)",
-      "lastScrapedAt": null,
+      "lastScrapedAt": "2026-12-11T04:39:24.852Z",
       "metrics": [
         {
           "label": "Total Koperasi",
-          "value": "-",
+          "value": "1.866",
           "note": "KPI Card: Total Koperasi"
         },
         {
           "label": "Koperasi Telah Memiliki Akun",
-          "value": "-",
+          "value": "1.862",
           "note": "KPI Card"
         },
         {
           "label": "Koperasi Memiliki NPWP",
-          "value": "-",
+          "value": "1.866",
           "note": "KPI Card"
         },
         {
           "label": "Koperasi Memiliki NIB",
-          "value": "-",
+          "value": "1.147",
           "note": "KPI Card"
         },
         {
           "label": "Volume Transaksi (2026)",
-          "value": "-",
-          "note": "KPI Card"
+          "value": "Rp1,69 M",
+          "note": "Tooltip Volume Transaksi Gabungan"
         },
         {
           "label": "Nilai Transaksi (2026)",
-          "value": "-",
-          "note": "KPI Card"
+          "value": "1.703",
+          "note": "Kolom Trx Gabungan (Rekap Provinsi)"
         },
         {
           "label": "Koperasi Telah Melaksanakan RAT",
-          "value": "-",
+          "value": "1.067",
           "note": "KPI Card"
         }
       ]
@@ -86,36 +86,36 @@
       "id": "sekolah-rakyat",
       "name": "Sekolah Rakyat",
       "category": "Pendidikan & Sosial",
-      "status": "pending_local_scrape",
+      "status": "verified",
       "sourceName": "Kemensos RI",
       "sourceUrl": "https://sekolahrakyat.kemensos.go.id/dashboard",
       "filterNote": "Provinsi: Riau",
-      "lastScrapedAt": null,
+      "lastScrapedAt": "2026-12-11T04:39:41.539Z",
       "metrics": [
         {
           "label": "Jumlah Sekolah Rakyat",
-          "value": "-",
+          "value": "182",
           "note": "KPI Card Utama"
         },
         {
           "label": "PAUD",
           "value": "-",
-          "note": "Rincian jenjang"
+          "note": "Grafik Jenjang"
         },
         {
           "label": "SD",
           "value": "-",
-          "note": "Rincian jenjang"
+          "note": "Grafik Jenjang"
         },
         {
           "label": "SMP",
           "value": "-",
-          "note": "Rincian jenjang"
+          "note": "Grafik Jenjang"
         },
         {
           "label": "SMA",
           "value": "-",
-          "note": "Rincian jenjang"
+          "note": "Grafik Jenjang"
         }
       ]
     },
@@ -171,17 +171,17 @@
       "sourceUrl": "https://www.bps.go.id/id/statistics-table/2/MjUwNiMy/produksi-padi-menurut-provinsi--bulanan---ton-.html",
       "secondarySourceUrl": "https://www.bps.go.id/id/statistics-table/2/MjUwNCMy/luas-panen-padi-menurut-provinsi--bulanan---hektar-.html",
       "filterNote": "Baris: Riau, Kolom: Tahunan (Update BPS: 1 Des 2026)",
-      "lastScrapedAt": "2026-12-04T14:08:00+07:00",
+      "lastScrapedAt": "2026-12-11T04:39:53.791Z",
       "metrics": [
         {
           "label": "Produksi Padi Tahunan (2026)",
           "value": "230.808,00 ton",
-          "note": "2025: 232.071,27 ton"
+          "note": "BPS Tahunan terbaru"
         },
         {
           "label": "Luas Panen Padi Tahunan (2026)",
           "value": "57.312,00 ha",
-          "note": "2025: 59.502,09 ha"
+          "note": "BPS Tahunan terbaru"
         }
       ]
     }

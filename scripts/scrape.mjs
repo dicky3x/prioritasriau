@@ -23,7 +23,7 @@ async function saveDebug(page, name) {
  * Cari nilai angka terdekat dari leaf element yang cocok dengan labelRegex
  * (menghindari salah ambil dari container luar yang besar).
  */
-async function extractCardValue(frameOrPage, labelPattern, valueRegexSource = "[\\d.,]+|Rp\\s*[\\d.,]+\\s*[MKTB]?") {
+async function extractCardValue(frameOrPage, labelPattern, valueRegexSource = "[\\d.,]+\\s*[MKTB]?|Rp\\s*[\\d.,]+\\s*[MKTB]?") {
   return await frameOrPage.evaluate(
     ({ patternSource, valSource }) => {
       const labelRe = new RegExp(patternSource, "i");
@@ -47,7 +47,6 @@ async function extractCardValue(frameOrPage, labelPattern, valueRegexSource = "[
             .map((s) => s.trim())
             .filter(Boolean);
 
-          // Pastikan container tidak terlalu besar (bukan seluruh section)
           if (lines.length <= 6) {
             for (const line of lines) {
               if (!labelRe.test(line) && valRe.test(line)) {
@@ -68,7 +67,6 @@ async function extractCardValue(frameOrPage, labelPattern, valueRegexSource = "[
  * Mencoba memilih opsi pada <select> standar maupun custom dropdown (AntD/Select2/MUI/dll)
  */
 async function trySelectOption(frameOrPage, triggerHints, optionText) {
-  // 1. Coba <select> native
   const selects = frameOrPage.locator("select");
   const selectCount = await selects.count().catch(() => 0);
   for (let i = 0; i < selectCount; i++) {
@@ -88,7 +86,6 @@ async function trySelectOption(frameOrPage, triggerHints, optionText) {
     }
   }
 
-  // 2. Coba custom dropdown / combobox
   for (const hint of triggerHints) {
     const trigger = frameOrPage
       .locator(`button, [role="combobox"], [role="button"], input, .select2-selection, .ant-select-selector`)
@@ -110,6 +107,49 @@ async function trySelectOption(frameOrPage, triggerHints, optionText) {
   return false;
 }
 
+/**
+ * Helper khusus untuk filter BI Tapera (popover dengan "Search the list", checkbox, dan tombol "Add filter")
+ */
+async function selectTaperaPopoverFilter(target, triggerHints, valueText) {
+  for (const hint of triggerHints) {
+    const trigger = target
+      .locator(`button, [role="button"], [role="combobox"], div[class*="filter"], span`)
+      .filter({ hasText: new RegExp(`^\\s*${hint}\\b`, "i") })
+      .first();
+
+    if ((await trigger.count().catch(() => 0)) === 0) continue;
+
+    await trigger.click({ timeout: 3000 }).catch(() => {});
+    await target.waitForTimeout(700);
+
+    // Jika ada kotak pencarian "Search the list", ketik nilai yang dicari
+    const searchInput = target.locator('input[placeholder*="Search" i]').first();
+    if ((await searchInput.count().catch(() => 0)) > 0) {
+      await searchInput.fill(valueText).catch(() => {});
+      await target.waitForTimeout(600);
+    }
+
+    // Klik checkbox / label yang sesuai persis
+    const item = target
+      .locator('label, [role="checkbox"], li, span')
+      .filter({ hasText: new RegExp(`^\\s*${valueText}\\s*$`, "i") })
+      .first();
+    if ((await item.count().catch(() => 0)) > 0) {
+      await item.click({ timeout: 3000 }).catch(() => {});
+      await target.waitForTimeout(400);
+    }
+
+    // Klik tombol "Add filter" untuk menerapkan filter
+    const addBtn = target.locator('button:has-text("Add filter")').first();
+    if ((await addBtn.count().catch(() => 0)) > 0) {
+      await addBtn.click({ timeout: 3000 }).catch(() => {});
+      await target.waitForTimeout(2500);
+      return true;
+    }
+  }
+  return false;
+}
+
 async function scrapeFLPP(context, existing) {
   const page = await context.newPage();
   try {
@@ -118,17 +158,25 @@ async function scrapeFLPP(context, existing) {
       waitUntil: "domcontentloaded",
       timeout: TIMEOUT_MS,
     });
-    await page.waitForTimeout(4000);
+    await page.waitForTimeout(5000);
 
-    // Cek halaman utama maupun iframe (jika dashboard di-embed)
     const targets = [page, ...page.frames()];
     let unit = null;
     let perumahan = null;
     let nominal = null;
 
     for (const target of targets) {
-      await trySelectOption(target, ["Tahun", "2025", "2026", "Pilih Tahun"], "2026");
-      await trySelectOption(target, ["Provinsi", "Semua Provinsi", "Pilih Provinsi", "Nasional"], "RIAU");
+      // Pastikan frame/halaman punya konten filter atau KPI
+      const hasDashboard = await target
+        .evaluate(() => /Median Harga Rumah|Nominal FLPP|Tahun/i.test(document.body?.innerText || ""))
+        .catch(() => false);
+      if (!hasDashboard) continue;
+
+      await selectTaperaPopoverFilter(target, ["Tahun", "2025", "2026", "Pilih Tahun"], "2026");
+      await selectTaperaPopoverFilter(target, ["Provinsi", "Semua Provinsi", "Pilih Provinsi"], "RIAU");
+
+      // Scroll ke atas agar KPI card di baris pertama terlihat
+      await target.evaluate(() => window.scrollTo(0, 0)).catch(() => {});
       await page.waitForTimeout(2500);
 
       unit = unit || (await extractCardValue(target, /^Unit$/i));
@@ -174,7 +222,6 @@ async function scrapeKDMP(context, existing) {
     const memilikiNib = await extractCardValue(page, /^Koperasi Memiliki NIB$/i);
     const melaksanakanRat = await extractCardValue(page, /Koperasi Telah Melaksanakan RAT/i);
 
-    // Volume Transaksi (2026): arahkan kursor ke angka pada KPI Volume Transaksi Gabungan untuk tooltip detail
     let volumeTransaksi = await extractCardValue(page, /Volume Transaksi\s*Gabungan/i);
     try {
       const volCard = page.locator("div, article, section").filter({ hasText: /Volume Transaksi\s*Gabungan/i }).last();
@@ -201,7 +248,6 @@ async function scrapeKDMP(context, existing) {
       // Fallback ke nilai ringkas di card
     }
 
-    // Nilai Transaksi (2026): ambil dari halaman rekap provinsi gabungan, baris Riau kolom Trx Gabungan
     let nilaiTransaksi = null;
     try {
       console.log("[KDMP] Membuka https://simkopdes.go.id/pers/transaksi/retail#rekap-provinsi-gabungan ...");
@@ -273,7 +319,6 @@ async function scrapeSekolahRakyat(context, existing) {
 
     const total = await extractCardValue(page, /Jumlah Sekolah Rakyat/i);
 
-    // Ambil rincian PAUD, SD, SMP, SMA dari grafik "Sekolah Rakyat Berdasarkan Jenjang"
     const jenjang = await page.evaluate(() => {
       const result = { paud: null, sd: null, smp: null, sma: null };
       const headings = Array.from(document.querySelectorAll("h1, h2, h3, h4, h5, p, span, div"));
@@ -306,7 +351,6 @@ async function scrapeSekolahRakyat(context, existing) {
       result.smp = matchVal("SMP");
       result.sma = matchVal("SMA");
 
-      // Cek juga teks di dalam elemen SVG chart jika belum ketemu
       if (!result.paud || !result.sd || !result.smp || !result.sma) {
         const svgTexts = Array.from(scope.querySelectorAll("svg text")).map((t) => (t.textContent || "").trim());
         const joined = svgTexts.join(" | ");
